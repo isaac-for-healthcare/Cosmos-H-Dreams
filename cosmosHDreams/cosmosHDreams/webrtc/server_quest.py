@@ -1060,7 +1060,7 @@ def create_app(
             )
         except Exception as exc:
             LOGGER.exception("Quest WebRTC offer handling failed.")
-            raise web.HTTPInternalServerError(reason=str(exc)) from exc
+            raise web.HTTPInternalServerError(reason="Internal server error") from exc
         return web.json_response(answer)
 
     async def scenes_list(request: web.Request) -> web.StreamResponse:
