@@ -580,7 +580,9 @@ def load_distributed_checkpoint(
     if local_cache_checkpoint_path is not None and os.path.exists(
         local_cache_checkpoint_path
     ):
-        state_dict = torch.load(local_cache_checkpoint_path, map_location="cpu")
+        state_dict = torch.load(
+            local_cache_checkpoint_path, map_location="cpu", weights_only=True
+        )
         model.load_state_dict(state_dict)
         logger.info(
             f"Loaded successfully from the local cache: {local_cache_checkpoint_path}"
@@ -738,7 +740,7 @@ def _load_checkpoint_from_local(
         with open(path, "rb") as f:
             return load_safetensors(f.read())
     else:
-        return torch.load(path, map_location=map_location, weights_only=False)
+        return torch.load(path, map_location=map_location, weights_only=True)
 
 
 def _load_checkpoint_from_s3(
@@ -757,7 +759,7 @@ def _load_checkpoint_from_s3(
         return load_safetensors(data_bytes)
     else:
         return torch.load(
-            io.BytesIO(data_bytes), map_location=map_location, weights_only=False
+            io.BytesIO(data_bytes), map_location=map_location, weights_only=True
         )
 
 

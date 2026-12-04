@@ -43,7 +43,7 @@ def load_cr1_text_embeddings(path: str) -> torch.Tensor:
     caller never has to guard against a batch-dim mismatch with
     ``image_embeddings`` (always ``B=1``).
     """
-    emb = torch.load(path, map_location="cpu", weights_only=False)
+    emb = torch.load(path, map_location="cpu", weights_only=True)
     if isinstance(emb, (list, tuple)):
         emb = emb[0]
     if not torch.is_tensor(emb):
