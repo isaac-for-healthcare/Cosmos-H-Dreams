@@ -31,6 +31,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from cosmosHDreams.webrtc.browser_security import same_origin_requests
 from cosmosHDreams.webrtc.config_loader import (
     apply_encoder_settings,
     build_runtime_config_unified,
@@ -127,7 +128,7 @@ def create_app(
     ``on_take_over`` hooks wired before calling this; we only set up
     routing and lifecycle here.
     """
-    app = web.Application()
+    app = web.Application(middlewares=[same_origin_requests])
     # Quest route handlers read ``manager`` from the app; keyboard offer
     # handler reads ``session_manager``. Keep both keys so we can reuse the
     # existing handlers unchanged.

@@ -20,6 +20,7 @@ import cv2
 import torch
 from aiohttp import WSMsgType, web
 
+from cosmosHDreams.webrtc.browser_security import same_origin_requests
 from cosmosHDreams.webrtc.config_loader import (
     build_runtime_config,
     get_server_settings,
@@ -517,10 +518,10 @@ class QuestSessionManager:
                         # rationale.
                         initial = self._runtime.initial_frame_chunk()
                         await self._publish_chunk_result(initial)
-            except Exception as exc:
+            except Exception:
                 LOGGER.exception("Scene switch to %r failed.", raw_name)
                 self._viewer_events.publish(
-                    "error", f"Scene switch failed: {exc}"
+                    "error", "Scene switch failed. Check server logs for details."
                 )
                 return
             self._reset_cooldown_until = (
@@ -745,12 +746,12 @@ class QuestSessionManager:
                                 pass
                 except asyncio.CancelledError:
                     raise
-                except Exception as exc:
+                except Exception:
                     LOGGER.exception(
                         "VR chunk render failed; sleeping 1s before retrying."
                     )
                     self._viewer_events.publish(
-                        "error", f"Render error: {exc} (retrying in 1s)."
+                        "error", "Render error; retrying in 1s. Check server logs for details."
                     )
                     await asyncio.sleep(1.0)
         except asyncio.CancelledError:
@@ -998,7 +999,7 @@ def create_app(
     manager: QuestSessionManager,
     vr_browser_settings: dict[str, Any] | None = None,
 ) -> web.Application:
-    app = web.Application()
+    app = web.Application(middlewares=[same_origin_requests])
     app["manager"] = manager
     app["vr_browser_settings"] = vr_browser_settings or {}
 

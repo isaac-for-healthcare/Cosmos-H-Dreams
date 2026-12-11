@@ -57,6 +57,14 @@ Then open:
 
 Override ports/hosts without editing YAML by passing `--host` / `--port` on the CLI.
 
+Open the keyboard, Quest, and viewer pages from the same server origin as their
+HTTP/WebSocket endpoints. Browser requests from another origin are rejected;
+no login, token, or headset pairing step is required. Native clients without
+browser origin headers remain supported. This protection does not authenticate
+clients or replace the trusted-network requirement. See
+[browser request handling](../SECURITY.md#browser-request-and-viewer-error-handling)
+for reverse-proxy considerations and remaining limitations.
+
 > **First-input latency.** The DiT is compiled with `torch.compile` on the first
 > forward pass triggered by user input. Expect the first generation to take
 > significantly longer than steady-state; subsequent generations run at normal speed.
