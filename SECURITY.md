@@ -45,6 +45,26 @@ The following scenarios represent the primary security concerns for this project
 4. **Exposure of spectator streams:** `GET /video`, `GET /viewer_events` and `GET /ws` return the rendered surgical video and session state to any client that can reach the port, with no authentication.
 5. **Operator-supplied plugin code:** `FLASHDREAMS_RUNNER_CONFIGS` causes the server to import and execute the named Python module at startup. Anyone who can set that environment variable or the runtime configuration can run code in the server process.
 
+### Browser request and viewer error handling
+
+The keyboard, Quest, and unified servers reject requests carrying an `Origin`
+whose scheme, hostname, or port differs from the requested server origin. This
+includes WebSocket handshakes and simple POSTs that do not trigger a CORS
+preflight. Browser fetch metadata identifying another origin is also rejected
+when `Origin` is absent. The existing pages work from the server's own origin
+without login, tokens, or pairing changes.
+
+Native clients without browser origin metadata remain supported. These checks
+are not authentication: non-browser clients can omit or forge the headers, so
+network isolation remains required. They also do not establish a trusted Host
+allowlist or prevent DNS rebinding. Do not expose the listeners to untrusted
+networks. Serve the demo pages and endpoints from the same origin. A reverse
+proxy must preserve the public host and arrange trusted scheme handling before
+these checks; forwarded headers are not automatically trusted by the servers.
+
+Scene-switch and render failures send generic messages to viewer event streams.
+Full exception details remain in server logs, which operators must protect.
+
 ### Accepted Risks
 
 - **Development container runs as root:** `docker/Dockerfile` has no `USER` directive, and `.devcontainer/devcontainer.json` runs the container with `--network=host`. *Accepted (2026-12-02): this is a development container. GPU and CUDA workloads commonly run as root for driver compatibility, and the image is not a production deployment artifact. Revisit if the image is used for deployment or outside development.*

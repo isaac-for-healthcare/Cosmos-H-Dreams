@@ -10,6 +10,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from cosmosHDreams.webrtc.browser_security import same_origin_requests
 from cosmosHDreams.webrtc.config_loader import (
     apply_encoder_settings,
     build_runtime_config,
@@ -105,7 +106,7 @@ def create_app(
     session_manager: CosmoshWebRTCSessionManager | None = None,
 ) -> web.Application:
     manager = session_manager or CosmoshWebRTCSessionManager()
-    app = web.Application()
+    app = web.Application(middlewares=[same_origin_requests])
     app["session_manager"] = manager
 
     async def keyboard_page(_: web.Request) -> web.StreamResponse:
